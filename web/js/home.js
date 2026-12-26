@@ -88,7 +88,7 @@ slide.addEventListener('input', () => plot.at(Number(slide.value)));
 const term = terminal($('#term'));
 new IntersectionObserver((seen, eye) => { if (seen.some((e) => e.isIntersecting)) { eye.disconnect(); term.type('scan'); } }, { threshold: 0.45 }).observe($('#term'));
 
-import('./record.js').then(async ({ record, sentence }) => { $('#record').textContent = sentence(await record()); }).catch(() => {});
+import('./record.js').then(async ({ both, sentence }) => { $('#record').textContent = sentence(await both()); }).catch(() => {});
 
 let n = 0;
 every(12000, async () => {
