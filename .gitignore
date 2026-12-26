@@ -1,0 +1,10 @@
+node_modules
+.DS_Store
+.env*
+.vercel
+android/build
+# The APK signing key. Every update must be signed with this same key: back it up, never commit it.
+android/release.jks
+android/release.pass
+# what tools/watch.mjs found on this computer
+watch-log.csv

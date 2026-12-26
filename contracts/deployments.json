@@ -1,0 +1,13 @@
+{
+  "chainId": 4663,
+  "contract": "Arbicash",
+  "engine": "0x8BC5DE7081c9b856007349fD881d8200EF4FD548",
+  "block": 147136132,
+  "tx": "0x0173c4367c43c0d49faba8812d510b0c9b1edd657449a0edf438b92cac2903f0",
+  "deployer": "0x7E3a17379e892CD63611228e1b9D883a0135b5d3",
+  "owner": "0x7E3a17379e892CD63611228e1b9D883a0135b5d3",
+  "treasury": "0x7E3a17379e892CD63611228e1b9D883a0135b5d3",
+  "feeBps": 1000,
+  "gasUsed": 1855805,
+  "recordedAt": "2026-12-26T15:58:40Z"
+}
