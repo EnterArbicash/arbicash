@@ -34,6 +34,8 @@ button, input { font: inherit; color: inherit; }
 .btn:hover { opacity: .86; } .btn:active { transform: scale(.975); }
 .btn.line { background: var(--well); color: var(--text); }
 .btn:disabled { background: var(--well); color: var(--soft); cursor: not-allowed; opacity: 1; transform: none; }
+.pair { display: flex; flex-wrap: wrap; gap: 10px; } .ca { overflow-wrap: anywhere; background: var(--well); border-radius: 12px; padding: 18px 20px; font-size: clamp(15px, 1.35vw, 20px); }
+.buy .c23 { display: grid; gap: 20px; justify-items: start; } .buy p { max-width: 62ch; } .buy .ca { max-width: 100%; } .buy .fine { color: var(--soft); font-size: 15px; }
 .btn.sm { min-height: 42px; padding: 0 17px; font-size: 15px; }
 
 .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 500; font-size: 21px; letter-spacing: -.03em; text-decoration: none; }

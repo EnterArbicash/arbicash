@@ -1,3 +1,4 @@
+import './copy.js';
 import { $, F, esc } from './ui.js';
 import { earlier, record } from './record.js';
 import { multicall } from './engine/rpc.js';

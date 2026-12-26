@@ -1,3 +1,4 @@
+import './copy.js';
 import './native.js';
 import { $, $$, F, esc, every, logo, poolName, profitUsd, signed, view, MIN_NEAR } from './ui.js';
 import { readUniverse } from './engine/chain.js';

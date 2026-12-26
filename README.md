@@ -14,7 +14,9 @@ closes one in a single transaction, with money borrowed and repaid inside that t
   Its source is an [exact match on Sourcify](https://repo.sourcify.dev/4663/0x8BC5DE7081c9b856007349fD881d8200EF4FD548).
 - It is new. The [Proof page](https://arbicash.de/proof) reads its record from the chain each time you open it.
 - **There has been no outside audit.**
-- **There is no token.** Nothing has been issued as $ARBICASH.
+- **$ARBICASH** launched on [Pons](https://ponsfamily.com/launchpad/0xd23663bfbee5e5cc2bc528b874994d9bbd05c78d) on December 26, 2026, at
+  [`0xD23663bfBeE5e5cc2bc528b874994D9bbD05c78d`](https://robinhoodchain.blockscout.com/token/0xD23663bfBeE5e5cc2bc528b874994D9bbD05c78d). A token with any
+  other address is not ours. The engine does not use it, and holding it gives no share of the fees and no say over the contract.
 - Most gaps are smaller than the pool fees, so most of the time there is no cycle worth running. The app says so and
   will not send one that loses money.
 
