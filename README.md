@@ -5,7 +5,7 @@
 The same Robinhood stock token often has two prices on Robinhood Chain, one in each pool. Arbicash finds those gaps and
 closes one in a single transaction, with money borrowed and repaid inside that transaction.
 
-[arbicash.de](https://arbicash.de) · [Open the app](https://arbicash.de/app) · [Proof](https://arbicash.de/proof) · [X](https://x.com/EnterArbicash)
+[arbicash.de](https://arbicash.de) · [Open the app](https://arbicash.de/app) · [Dashboard](https://arbicash.de/dashboard) · [Proof](https://arbicash.de/proof) · [X](https://x.com/EnterArbicash)
 
 ## Where it stands
 
@@ -38,6 +38,7 @@ the owner can and cannot do.
 |---|---|
 | `contracts/` | the engine, its tests and the deploy script |
 | `web/` | the site and the app: static files and ES modules, no build step |
+| `web/dashboard.html` | every stock on one screen: the profit curve, how far each one is from paying, and a terminal. All of it is read from the chain while the page is open |
 | `web/js/engine/` | the client that reads the pools and asks the engine for quotes |
 | `web/api/` | the relay that carries read requests from the browser to the chain. It refuses anything that sends a transaction |
 | `android/` | the Android app: the same web app inside the APK, with chain reads done natively |

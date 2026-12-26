@@ -60,7 +60,8 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; } th:nth-ch
 
 /* size against profit */
 .curve output { display: block; font-size: clamp(48px, 5.5vw, 104px); letter-spacing: -.045em; line-height: 1; } .curve label { display: block; margin-top: 10px; color: var(--soft); max-width: 30ch; }
-#curve { width: 100%; height: clamp(230px, 25vw, 440px); display: block; overflow: visible; } #curve text { font-size: 14px; fill: var(--soft); } #curve .axis { stroke: var(--line); } #curve .plot { fill: none; stroke: var(--mark); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } #curve .drop { stroke: var(--mark); stroke-dasharray: 2 4; } #curve circle { fill: var(--mark); stroke: var(--bg); stroke-width: 4; }
+/* the terminal, next to its heading; css/live.css draws it and the curve */
+.ask .side { display: flex; flex-direction: column; } .ask .side .lead { margin: 22px 0 28px; } .cta.more { margin-top: 26px; } .curve + .ask { padding-top: 0; margin-top: -1px; scroll-margin-top: 112px; }
 
 /* the app, on the mountain */
 .droid .shot { grid-column: 1 / 3; } .shot { position: relative; height: clamp(500px, 41vw, 760px); border-radius: var(--r); overflow: hidden; background: url('/img/range.webp') 60% 31% / 150% auto; display: grid; place-items: end center; }

@@ -3,6 +3,9 @@ import './native.js';
 import { $, $$, F, esc, every, logo, poolName, profitUsd, signed, view, MIN_NEAR } from './ui.js';
 import { readUniverse } from './engine/chain.js';
 import { bestSize, fromStartUnits, quoteMany, split, toStartUnits } from './engine/engine.js';
+import { chart } from './curve.js';
+import { curves } from './scan.js';
+import { terminal } from './terminal.js';
 
 // two lines across the sky, set apart by the live gap; the square root keeps 2 bps visible and 200 bps on the page
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,7 +43,6 @@ function paintBoard(u) {
   return live;
 }
 
-let curve = null;
 async function paintNote(u, live) {
   // the eight stocks on the board plus the best candidates by mid price, all quoted at $100 by the engine itself
   const best = live.flatMap((v) => v.routes.slice(0, 1));
@@ -68,33 +70,23 @@ async function paintNote(u, live) {
   put('total', pays ? signed(b.toYouUsd) : '$0.00'); $('#wave').dataset.pays = pays ? '1' : '0';
   put('block', `Read at block ${F.block(u.block)}.`);
   put('verdict', pays ? `${route.symbol} is the best cycle now. It would pay you ${F.usd(b.toYouUsd)} after our fee of ${F.usd(usd(fee))}, before a few cents of gas.` : `${route.symbol} comes closest now, and it is ${F.usd(Math.abs(b.profitUsd))} short, so this cycle would revert. We checked ${routes.length} routes.`);
-  curve = b.grid.filter((g, i) => g.ok && (i < 4 || g.profitUsd > -0.012 * g.sizeUsd)); paintCurve(route);
+  const others = ranked.slice(1).filter((r) => Number.isFinite(r.usd) && r.route.symbol !== route.symbol).slice(0, 4).map((r) => r.route);
+  const got = await curves([route, ...others], u.ethUsd); if (got[0].pts.length < 3) return;
+  plot.set({ lines: got.filter((c) => c.pts.length > 1).map((c) => ({ id: c.route.id, label: `${c.route.symbol}. ${c.route.label}`, pts: c.pts, route: c.route })), on: route.id });
+  if (!shown) { shown = true; plot.at(Math.max(0, got[0].pts.findIndex((p) => p.size === 100))); }
 }
 
-function paintCurve(route) {
-  if (curve.length < 3) return;
-  drawn = route;
-  const W = $('#curve').clientWidth || 760; const H = $('#curve').clientHeight || 340; const B = 30;
-  const rate = (g) => (g.profitUsd / g.sizeUsd) * 1e4; const ys = curve.map(rate);
-  const x = (i) => 13 + (i / (curve.length - 1)) * (W - 26); // evenly spaced, so each point sits right above its stop on the slider
-  const hi = Math.max(0, ...ys); const lo = Math.min(0, ...ys); const pad = (hi - lo) * 0.08 || 1;
-  const y = (v) => 12 + ((hi + pad - v) / (hi - lo + pad * 2)) * (H - B - 12);
-  const pts = curve.map((g, i) => `${x(i).toFixed(1)} ${y(rate(g)).toFixed(1)}`);
-  const label = (n) => (n >= 1000 ? `$${n / 1000}K` : `$${Math.round(n)}`);
-  const slide = $('#size'); slide.max = String(curve.length - 1); if (Number(slide.value) > curve.length - 1) slide.value = '0'; slide.disabled = false;
-  const draw = () => {
-    const at = Number(slide.value); const g = curve[at];
-    const far = lo === 0 ? hi : lo; $('#curve').setAttribute('viewBox', `0 0 ${W} ${H}`); const step = W < 500 ? 3 : 1; const fi = ys.indexOf(far);
-    $('#curve').innerHTML = `<line class="axis" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/><text x="${W}" y="${y(0) - 9}" text-anchor="end">Break even</text>${fi < 0 || fi === at ? '' : `<text x="${x(fi) - (fi ? 14 : -14)}" y="${y(far) + 5}" text-anchor="${fi ? 'end' : 'start'}">${F.bps(far)}</text>`}
-      <path class="plot" d="M${pts.join('L')}"/>${curve.map((c, i) => (i % step ? '' : `<text x="${x(i)}" y="${H - 4}" text-anchor="${!i ? 'start' : i === curve.length - 1 ? 'end' : 'middle'}">${label(c.sizeUsd)}</text>`)).join('')}
-      <line class="drop" x1="${x(at)}" x2="${x(at)}" y1="${y(0)}" y2="${y(rate(g))}"/><circle cx="${x(at)}" cy="${y(rate(g))}" r="9"/>`;
-    $('#curve-out').textContent = signed(g.profitUsd);
-    $('#curve-label').textContent = `before our fee, trading ${F.usd(g.sizeUsd, { digits: 0 })} of ${route.symbol}`;
-    slide.setAttribute('aria-valuetext', `${F.usd(g.sizeUsd, { digits: 0 })}: ${signed(g.profitUsd)}`);
-  };
-  slide.oninput = draw; draw();
-}
-let drawn = null; let late = 0; addEventListener('resize', () => { clearTimeout(late); late = setTimeout(() => { if (drawn && curve) paintCurve(drawn); }, 150); });
+let shown = false; const slide = $('#size');
+const plot = chart($('#curve'), { onAt(p, line, i) {
+  slide.max = String(line.pts.length - 1); slide.value = String(i); slide.disabled = false;
+  $('#curve-out').textContent = signed(p.usd); $('#curve-label').textContent = `before our fee, trading ${F.usd(p.size, { digits: 0 })} of ${line.route.symbol}`;
+  slide.setAttribute('aria-valuetext', `${F.usd(p.size, { digits: 0 })}: ${signed(p.usd)}`);
+} });
+slide.addEventListener('input', () => plot.at(Number(slide.value)));
+
+// the terminal types its first command when you reach it
+const term = terminal($('#term'));
+new IntersectionObserver((seen, eye) => { if (seen.some((e) => e.isIntersecting)) { eye.disconnect(); term.type('scan'); } }, { threshold: 0.45 }).observe($('#term'));
 
 import('./record.js').then(async ({ record, sentence }) => { $('#record').textContent = sentence(await record()); }).catch(() => {});
 
