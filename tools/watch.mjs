@@ -115,6 +115,9 @@ async function round() {
   }
 }
 
+// a connection that breaks after its request has already ended reports here; the next round opens a new one
+const BROKEN = new Set(['EPIPE', 'ECONNRESET', 'ETIMEDOUT', 'ENETDOWN', 'ENETUNREACH', 'EHOSTUNREACH', 'ENOTCONN']);
+process.on('uncaughtException', (e) => { if (!BROKEN.has(e?.code)) { console.error(e); process.exit(1); } line(`${say.quiet} (${e.code})`); });
 process.on('SIGINT', () => { console.log(`\n${say.stop(rounds, finds)}`); process.exit(0); });
 if (!ONCE) { console.log(`${say.on}. ${say.onBody} ${say.least} ${usd(MIN)}.`); notify(say.on, say.onBody); }
 do {
