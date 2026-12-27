@@ -14,7 +14,7 @@ const pages = readdirSync(WEB).filter((f) => f.endsWith('.html')); const miss = 
 for (const p of pages) for (const m of read(p).matchAll(/(?:href|src)="(\/[^"#?]*)/g)) if (m[1] !== '/' && !existsSync(join(WEB, m[1])) && !existsSync(join(WEB, `${m[1]}.html`))) miss.push(`${p} ${m[1]}`);
 t('every link resolves', !miss.length, miss.join(', '));
 t('no long dashes in copy', ![...pages, ...js.filter((f) => !f.includes('engine/'))].some((f) => /[\u2013\u2014]/.test(read(f))));
-const coin = '0xD23663bfBeE5e5cc2bc528b874994D9bbD05c78d'; const seenCoin = pages.flatMap((p) => read(p).match(/0x[0-9a-fA-F]{40}/g) || []);
+const coin = '0xD23663bfBeE5e5cc2bc528b874994D9bbD05c78d'; const seenCoin = pages.flatMap((p) => read(p).match(/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g) || []);
 t('the only address on a page is the token, spelled right', seenCoin.length > 0 && seenCoin.every((x) => x === coin || x === coin.toLowerCase()));
 t('no inline style or script (CSP)', !pages.some((p) => /\sstyle=|<style|<script(?![^>]*src=)|\son\w+=/.test(read(p))));
 // search and sharing: every page describes itself, and the sitemap lists exactly the pages that exist
