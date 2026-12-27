@@ -9,7 +9,7 @@ LIVE_HOST="${LIVE_HOST:-$(sed -n "s/.*live: '\([^']*\)'.*/\1/p" ../web/js/engine
 V="$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)"; OUT="../web/download/arbicash-$V.apk"
 rm -rf build; mkdir -p build/{src,classes,assets/web,dex} ../web/download
 cp -R src/. build/src/; sed -i '' "s/@LIVE_HOST@/$LIVE_HOST/" build/src/de/arbicash/app/MainActivity.java
-for f in app.html terms.html privacy.html site.webmanifest js css fonts img data; do cp -R "../web/$f" build/assets/web/; done
+for f in app.html dashboard.html terms.html privacy.html site.webmanifest js css fonts img data; do cp -R "../web/$f" build/assets/web/; done
 rm -f build/assets/web/js/{home,scene}.js build/assets/web/css/home.css build/assets/web/img/{sky.webp,sky-s.webp,share.jpg}
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A build/assets build/res.zip

@@ -32,7 +32,7 @@ function paintLadder(v) {
 }
 
 function paintStock() {
-  const v = cur(); $('#empty').hidden = !!v; $('#detail').hidden = !v; if (!v) return;
+  const v = cur(); if (isApp && v) $('#tabs a').href = `/dashboard?stock=${encodeURIComponent(v.symbol)}`; $('#empty').hidden = !!v; $('#detail').hidden = !v; if (!v) return;
   $('#t-logo').innerHTML = logo(v.stock); $('#t-sym').textContent = v.symbol; $('#t-name').textContent = v.stock.label; $('#t-gap').textContent = v.ok ? `${F.bps(v.gap, { sign: false })} apart` : 'Too thin to trade';
   paintLadder(v);
   const r = route();
@@ -153,7 +153,7 @@ $('#go').addEventListener('click', run);
 $('#wallet').addEventListener('click', () => { if (W.account()) { W.disconnect(); toast('Wallet disconnected'); } else openWallets(); });
 $('#wallet-list').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; try { await W.connect(b.dataset.w); $('#wallets').close(); loadLog(); } catch (err) { toast(err.message); } });
 if (isApp) $('.brand').href = '/app';
-W.onChange(paintWallet); paintWallet(); if (!isApp) W.reconnect(); loadLog(); show('list');
+W.onChange(paintWallet); paintWallet(); if (!isApp) W.reconnect(); loadLog(); const start = { '#trade': 'trade', '#log': 'log' }[location.hash] || 'list'; $('#desk').dataset.tab = start; show(start);
 globalThis.__arbiBack = () => { if ($('#desk').dataset.tab !== 'list' && phone()) { $('#back').click(); return true; } return false; };
 
 every(PROTOCOL.refreshMs, async () => {

@@ -43,7 +43,8 @@ public class MainActivity extends Activity {
   private static final String HOST = "app.arbicash.invalid";
   private static final String START = "https://" + HOST + "/app";
   private static final String NODE = "https://rpc.mainnet.chain.robinhood.com";
-  private static final String RELAY = "https://@LIVE_HOST@/api/rpc";
+  private static final String LIVE = "@LIVE_HOST@";
+  private static final String RELAY = "https://" + LIVE + "/api/rpc";
   private static final int MAX_BODY = 1024 * 1024;
   private static final long RELAY_FOR_MS = 10 * 60 * 1000;
   private static final String CSP = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'";
@@ -99,7 +100,10 @@ public class MainActivity extends Activity {
   private final class Client extends WebViewClient {
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
       Uri u = r.getUrl();
-      if (HOST.equals(u.getHost())) return false;
+      if (HOST.equals(u.getHost())) {
+        if (bundled(asset(u))) return false;
+        u = u.buildUpon().authority(LIVE).build(); // a page that is only on the site, such as Proof
+      }
       if ("https".equals(u.getScheme())) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
         catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "No app can open this link", Toast.LENGTH_LONG).show(); }
@@ -110,12 +114,22 @@ public class MainActivity extends Activity {
     @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
       Uri u = r.getUrl();
       if (!HOST.equals(u.getHost())) return "data".equals(u.getScheme()) ? null : answer(403, "Blocked", "text/plain", new ByteArrayInputStream(new byte[0]));
-      String path = u.getPath() == null || u.getPath().equals("/") ? "/app" : u.getPath();
+      String path = asset(u);
       if (path.contains("..")) return answer(404, "Not Found", "text/plain", new ByteArrayInputStream(new byte[0]));
-      if (path.lastIndexOf('.') <= path.lastIndexOf('/')) path += ".html";
       try { return answer(200, "OK", type(path), getAssets().open("web" + path)); }
       catch (IOException e) { return answer(404, "Not Found", "text/plain", new ByteArrayInputStream(new byte[0])); }
     }
+  }
+
+  /** The file in the APK that answers an address of the bundled app. */
+  private static String asset(Uri u) {
+    String path = u.getPath() == null || u.getPath().equals("/") ? "/app" : u.getPath();
+    return path.lastIndexOf('.') <= path.lastIndexOf('/') ? path + ".html" : path;
+  }
+
+  private boolean bundled(String path) {
+    if (path.contains("..")) return false;
+    try (InputStream in = getAssets().open("web" + path)) { return true; } catch (IOException e) { return false; }
   }
 
   private static WebResourceResponse answer(int code, String reason, String type, InputStream body) {
@@ -134,6 +148,7 @@ public class MainActivity extends Activity {
     if (p.endsWith(".webmanifest")) return "application/manifest+json";
     if (p.endsWith(".svg")) return "image/svg+xml";
     if (p.endsWith(".png")) return "image/png";
+    if (p.endsWith(".webp")) return "image/webp";
     if (p.endsWith(".woff2")) return "font/woff2";
     return "application/octet-stream";
   }

@@ -1,6 +1,7 @@
 // Checks that need no browser: module graph, links, APK contents, RPC method lists, copy rules and the Android bridge.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const A = fileURLToPath(new URL('..', import.meta.url)); const WEB = join(A, 'web');
@@ -39,8 +40,12 @@ const java = readFileSync(join(A, 'android/src/de/arbicash/app/MainActivity.java
 const used = new Set(js.flatMap((f) => [...read(f).matchAll(/rpc\('(eth_\w+)'|method: '(eth_\w+)', params/g)].map((m) => m[1] || m[2])).filter((m) => !/send|request/i.test(m)));
 t('app methods allowed on both paths', [...used].every((m) => java.includes(`"${m}"`) && read('api/rpc.js').includes(`'${m}'`)), [...used].join(' '));
 const apk = readdirSync(join(WEB, 'download')).find((f) => f.endsWith('.apk')); const names = new Set(execFileSync('unzip', ['-Z1', join(WEB, 'download', apk)], { encoding: 'utf8' }).split('\n'));
-const seen = new Set(); const walk = (f) => { if (seen.has(f)) return; seen.add(f); imports(f).forEach(walk); }; walk('js/app.js');
-t('APK holds the whole app graph', [...seen, 'app.html', 'terms.html', 'privacy.html', 'css/base.css', 'css/app.css', 'fonts/archivo-var.woff2', 'data/pools.json'].every((f) => names.has(`assets/web/${f}`)), `${seen.size} modules`);
+const seen = new Set(); const walk = (f) => { if (seen.has(f)) return; seen.add(f); imports(f).forEach(walk); }; ['js/app.js', 'js/dashboard.js', 'js/menu.js', 'js/open.js'].forEach(walk);
+t('APK holds the whole app graph', [...seen, 'app.html', 'dashboard.html', 'terms.html', 'privacy.html', 'css/base.css', 'css/app.css', 'css/dash.css', 'css/live.css', 'img/range.webp', 'img/range-s.webp', 'fonts/archivo-var.woff2', 'data/pools.json'].every((f) => names.has(`assets/web/${f}`)), `${seen.size} modules`);
+const inApk = (f) => execFileSync('unzip', ['-p', join(WEB, 'download', apk), `assets/web/${f}`], { maxBuffer: 1 << 26 });
+t('APK holds the files of this version of the site', [...seen, 'app.html', 'dashboard.html', 'css/base.css', 'css/app.css', 'css/dash.css', 'css/live.css'].every((f) => inApk(f).equals(readFileSync(join(WEB, f)))));
+const version = get(readFileSync(join(A, 'android/AndroidManifest.xml'), 'utf8'), /versionName="([^"]+)"/); const sha = createHash('sha256').update(readFileSync(join(WEB, 'download', apk))).digest('hex').match(/.{8}/g).join(' ');
+t('the site names this APK and its SHA-256', apk === `arbicash-${version}.apk` && read('js/engine/config.js').includes(`/download/${apk}`) && read('index.html').includes(`/download/${apk}`) && read('index.html').includes(`Version ${version} `) && read('proof.html').includes(`Version ${version},`) && read('proof.html').indexOf(sha) > 0 && read('vercel.json').includes(`"destination": "/download/${apk}"`), version);
 t('APK holds no key material', ![...names].some((n) => /\.(jks|pass|env)/.test(n)));
 // the Android bridge, with this machine's proxy standing in for the native side
 const base = process.env.BASE || 'http://127.0.0.1:6180'; let calls = 0;

@@ -23,6 +23,8 @@ export function terminal(root, { onCurve = null } = {}) {
   const narrow = () => root.clientWidth < 560;
   const line = (html, cls = '') => { const p = document.createElement('p'); if (cls) p.className = cls; p.innerHTML = html; const low = out.scrollHeight - out.scrollTop - out.clientHeight < 60; out.append(p); while (out.children.length > 300) out.firstChild.remove(); if (low) out.scrollTop = out.scrollHeight; return p; };
   const row = (cells) => line(cells.map(([text, width, cls]) => `<span${cls ? ` class="${cls}"` : ''}>${esc(width < 0 ? left(text, -width) : pad(text, width))}</span>`).join(' '));
+  let low = true; out.addEventListener('scroll', () => { low = out.scrollHeight - out.scrollTop - out.clientHeight < 60; }, { passive: true }); // the last line stays in view when a keyboard takes half the screen
+  new ResizeObserver(() => { if (low) out.scrollTop = out.scrollHeight; }).observe(out);
   const read = async () => { const u = await readUniverse({ maxAgeMs: 4000 }); if (u.source !== 'live' || u.stale) throw new Error('The chain did not answer. Try again in a moment.'); symbols = u.stocks.map((s) => s.symbol); return u; };
   const stock = async (name) => {
     if (!name) throw new Error('Which stock? For example: quote TSLA 100');
@@ -80,8 +82,8 @@ export function terminal(root, { onCurve = null } = {}) {
       line('No outside audit. <a href="/proof">See the Proof page</a>.', 'say');
     },
     async record() {
-      const [now, was] = await Promise.all([record(), earlier()]);
-      row([['this engine', 20, 'dim'], [`${now.count} cycles`, -10], [F.usd(now.gross), -9]]); row([['the one before it', 20, 'dim'], [`${was.count} cycles`, -10], [F.usd(was.gross), -9]]);
+      const [now, was] = await Promise.all([record(), earlier()]); const n = narrow();
+      for (const [name, r] of [['this engine', now], ['the one before it', was]]) row([[name, n ? 17 : 20, 'dim'], [`${r.count} cycles`, -10], [F.usd(r.gross), n ? -7 : -9]]);
       line('Each one is listed with its transaction on the <a href="/proof">Proof page</a>.', 'say');
     },
     async gas() { const u = await read(); const v = nearest(u)[0]; if (!v) throw new Error('No route to measure right now.'); const g = await estimateGas(v.routes[0], toStartUnits(100, v.routes[0], u.ethUsd), null, { ethUsd: u.ethUsd }); if (g.costUsd === null) throw new Error('The gas price did not arrive.'); line(`A cycle through ${v.routes[0].hops} pools uses about ${F.num(Number(g.gas), { digits: 0 })} gas, ${F.usd(g.costUsd)} right now. You pay it even when the cycle reverts.`, 'say'); },

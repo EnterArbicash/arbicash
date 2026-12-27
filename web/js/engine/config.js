@@ -28,7 +28,7 @@ export const BRAND = Object.freeze({
   url: 'https://arbicash.de',
   live: 'arbicash.de', // host the wallet hand-over opens and the Android app relays through
   tagline: 'Two prices. One stock.',
-  apk: '/download/arbicash-1.0.4.apk',
+  apk: '/download/arbicash-1.0.5.apk',
 });
 
 export const UNI = Object.freeze({

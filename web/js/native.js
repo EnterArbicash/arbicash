@@ -21,4 +21,6 @@ if (host) {
     host.rpc(id, body);
   });
   document.documentElement.classList.add('is-app');
+  // a tab takes the place of the page you are on, so the back button leaves the app instead of walking through old tabs
+  globalThis.addEventListener?.('click', (e) => { const a = e.target.closest?.('.tabs a'); if (!a || a.pathname === location.pathname) return; e.preventDefault(); location.replace(a.href); }, true);
 }

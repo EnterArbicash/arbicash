@@ -1,5 +1,5 @@
 import './copy.js';
-import './native.js';
+import { isApp } from './native.js';
 import { $, F, esc, every, logo, poolName, signed } from './ui.js';
 import { chart } from './curve.js';
 import { terminal } from './terminal.js';
@@ -31,14 +31,14 @@ async function paintCurve() {
   const more = st.near.filter((x) => x !== v).slice(0, 5).map((x) => x.routes[0]);
   const got = await curves([mine, ...more], st.u.ethUsd); if (id !== st.asked) return; const main = got[0];
   if (main.pts.length < 2) { put('route', `${v.symbol}: the engine has no quote for this route right now.`); return; }
-  $('[data-k="logo"]').innerHTML = logo(v.stock); put('sym', v.symbol); put('route', `${mine.label}. Read at block ${F.block(st.u.block)}.`); $('[data-k="app"]').href = `/app?stock=${encodeURIComponent(v.symbol)}`;
+  $('[data-k="logo"]').innerHTML = logo(v.stock); put('sym', v.symbol); put('route', `${mine.label}. Read at block ${F.block(st.u.block)}.`); $('[data-k="app"]').href = `/app?stock=${encodeURIComponent(v.symbol)}`; if (isApp) $('#tabs [href*=trade]').href = `/app?stock=${encodeURIComponent(v.symbol)}#trade`;
   const want = st.at ?? 100;
   plot.set({ lines: got.filter((c) => c.pts.length > 1).map((c) => ({ id: c.route.id, label: `${c.route.symbol}. ${c.route.label}`, pts: c.pts, route: c.route })), on: mine.id, mode: st.mode });
   const pts = main.pts; plot.at(pts.reduce((n, p, i) => (Math.abs(Math.log(p.size / want)) < Math.abs(Math.log(pts[n].size / want)) ? i : n), 0));
 }
 slide.addEventListener('input', () => plot.at(Number(slide.value)));
 $('#mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.mode; for (const x of $('#mode').children) x.setAttribute('aria-pressed', String(x === b)); plot.set({ mode: st.mode }); });
-function pick(sym) { st.sym = sym; history.replaceState(null, '', `${location.pathname}?stock=${encodeURIComponent(sym)}`); paintField(); paintCurve().catch((e) => console.warn(e)); }
+function pick(sym) { st.sym = sym; history.replaceState(null, '', `${location.pathname}?stock=${encodeURIComponent(sym)}${location.hash}`); paintField(); paintCurve().catch((e) => console.warn(e)); }
 
 // ---- every stock by how far it is from paying: right of the line would pay, before the trade itself moves the price
 const field = $('#field');
@@ -69,6 +69,15 @@ function paintTape() {
   const W = 300; const H = 56; const v = tape.slice(-120); if (v.length < 2) return; const lo = Math.min(...v.map((t) => t.edge)); const hi = Math.max(0, ...v.map((t) => t.edge)); const y = (e) => 6 + ((hi - e) / (hi - lo || 1)) * (H - 12); const x = (i) => (i / (v.length - 1)) * W;
   $('#tape').innerHTML = `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/><path d="M${v.map((t, i) => `${x(i).toFixed(1)} ${y(t.edge).toFixed(1)}`).join('L')}"/>`;
   put('tape', `${tape.length} reads since you opened this page`);
+}
+
+// ---- in the Android app the terminal is a tab of its own
+if (isApp) {
+  const tabs = [...document.querySelectorAll('#tabs [data-view]')]; $('.top .btn').textContent = 'All stocks'; $('[data-k="app"]').textContent = 'Trade this stock';
+  const look = (name) => { document.body.dataset.view = name; for (const a of tabs) { if (a.dataset.view === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } scrollTo(0, 0); dispatchEvent(new Event('resize')); };
+  $('#tabs').addEventListener('click', (e) => { const a = e.target.closest('[data-view]'); if (!a) return; e.preventDefault(); history.replaceState(null, '', `${location.pathname}${location.search}${a.hash}`); look(a.dataset.view); });
+  look(location.hash === '#terminal' ? 'term' : 'dash');
+  globalThis.__arbiBack = () => { if (history.length > 1) return false; location.replace('/app'); return true; };
 }
 
 const term = terminal($('#term'), { onCurve: (sym) => { if (st.near.some((v) => v.symbol === sym)) pick(sym); } });

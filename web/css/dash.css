@@ -23,3 +23,10 @@
   .who { flex-wrap: wrap; } .who > div:not(.mode) { flex: 1; } .mode { margin-left: 0; width: 100%; } .mode button { flex: 1; min-height: 40px; }
   #field-coins button:hover span:not(.coin) { opacity: 0; }
 }
+/* in the Android app the terminal is a tab of its own and fills the screen; the bar steps aside for the keyboard */
+@media (max-width: 820px) {
+  .is-app .top { padding-block: 12px; min-height: 66px; } .is-app .top .brand svg { width: 27px; height: 27px; } .is-app .top .btn { display: none; } .is-app body { padding-bottom: 72px; }
+  .is-app [data-view=term] :is(.dash-head, .figures, .panel:not(#terminal), .foot, .sky-strip) { display: none; }
+  .is-app [data-view=term] .dash { padding-block: 0 12px; } .is-app [data-view=term] #terminal { margin-top: 4px; height: calc(100dvh - 150px); display: flex; flex-direction: column; } .is-app [data-view=term] #terminal > header { margin-bottom: 14px; gap: 6px; } .is-app [data-view=term] .term { flex: 1; min-height: 0; } .is-app [data-view=term] .term [data-out] { flex: 1; height: auto; min-height: 0; }
+}
+@media (max-width: 820px) and (max-height: 520px) { .is-app [data-view=term] .tabs, .is-app [data-view=term] #terminal > header { display: none !important; } .is-app body[data-view=term] { padding-bottom: 0; } .is-app [data-view=term] #terminal { height: calc(100dvh - 78px); } }

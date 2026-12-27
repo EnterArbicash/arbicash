@@ -81,13 +81,8 @@
       "permanent": true
     },
     {
-      "source": "/download/arbicash-1.0.0.apk",
-      "destination": "/download/arbicash-1.0.3.apk",
-      "permanent": false
-    },
-    {
-      "source": "/download/arbicash-1.0.1.apk",
-      "destination": "/download/arbicash-1.0.3.apk",
+      "source": "/download/arbicash-1.0.:old([0-4]).apk",
+      "destination": "/download/arbicash-1.0.5.apk",
       "permanent": false
     }
   ]
